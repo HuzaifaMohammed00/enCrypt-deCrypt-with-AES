@@ -1,107 +1,34 @@
-# enCrypt-deCrypt-with-AES
-if you want to encrypt a text easily and decrypt it easily also use this project it will help you a lot.
-# Crypt & Decrypt with AES 🔐
+# Text Encryption and Decryption Demo
 
-أداة بسيطة تعمل من الـ Terminal (CLI) لتشفير وفك تشفير النصوص باستخدام مكتبة `cryptography` في Python، عبر خوارزمية **Fernet** (وهي بروتوكول تشفير متماثل symmetric encryption مبني على AES في وضع CBC مع HMAC للتحقق من سلامة البيانات integrity).
+A small Python command-line exercise that uses `cryptography.fernet.Fernet` to encrypt and decrypt text. Fernet provides authenticated symmetric encryption; this program is a learning demo, not a production secrets-management tool.
 
-## ✨ المميزات
+## Requirements
 
-- تشفير encrypt أي نص يدخله المستخدم.
-- فك تشفير decrypt نص مشفّر باستخدام الـ key الصحيح.
-- توليد key عشوائي آمن تلقائيًا عند كل عملية تشفير.
-- خيار لعرض الـ key بعد التشفير أو إخفائه.
-- التعامل الصحيح مع الأخطاء الشائعة (bytes/str encoding, invalid token).
+- Python 3
+- The `cryptography` package
 
-## 🛠️ المتطلبات
-
-- Python 3.7 أو أحدث
-- مكتبة `cryptography`
-
-### تثبيت المكتبة
+Install the dependency:
 
 ```bash
-pip install cryptography
+python -m pip install cryptography
 ```
 
-## 🚀 طريقة الاستخدام
-
-1. شغّل السكربت:
+## Run
 
 ```bash
 python AES.py
 ```
 
-2. اختر العملية:
-   - اكتب `e` للتشفير (encrypt)
-   - اكتب `d` لفك التشفير (decrypt)
+At the prompt, enter `e` to encrypt text or `d` to decrypt a Fernet token. When encrypting, save the generated key securely if you will need to decrypt the result later. The program cannot recover text without the matching key.
 
-### مثال تشفير (Encrypt)
+## Important key-handling note
 
-```
-do to want to decrypt 'd' or encrypt 'e' e
-enter the text to encrypt it: Hello World
-this is the cipher text:>> gAAAAABq...
-do you want the key: y or n: y
-xAbvMPt1nFg10f-DztKEMPPITppIP6GdNEDwFYtLel...
-```
+The key is the only way to decrypt the output. Do not lose it, share it publicly, or commit it to source control. The demo accepts text and keys through an interactive terminal and does not provide secure key storage; do not use it to protect sensitive or production data.
 
-⚠️ **مهم:** احتفظ بالـ key في مكان آمن — بدونه لن تستطيع فك تشفير النص أبدًا.
+## About the implementation
 
-### مثال فك التشفير (Decrypt)
+Despite the repository name, the script uses Fernet rather than implementing AES directly. Fernet is a higher-level encryption format built on established cryptographic primitives and includes integrity verification.
 
-```
-do to want to decrypt 'd' or encrypt 'e' d
-enter the cipher text:>> gAAAAABq...
-enter the key: xAbvMPt1nFg10f-DztKEMPPITppIP6GdNEDwFYtLel...
-the text is :>> Hello World
-```
+## License
 
-## 📄 كود المشروع (AES.py)
-
-```python
-from cryptography.fernet import Fernet
-
-# make a key
-key = Fernet.generate_key()
-
-# give the key to the cipher
-cipher_suite = Fernet(key)
-
-userinput = input("do to want to decrypt 'd' or encrypt 'e' ")
-if userinput == "e":
-    text = input("enter the text to encrypt it: ").encode()
-    cipher_text = cipher_suite.encrypt(text)
-    print("this is the cipher text:>> " + cipher_text.decode())
-    keywant = input("do you want the key: y or n: ")
-    if keywant == "y":
-        print(key.decode())
-    else:
-        pass
-elif userinput == "d":
-    cipher_text = input("enter the cipher text:>> ")
-    key = input("enter the key: ")
-    cipher_suite = Fernet(key.encode())
-    text = cipher_suite.decrypt(cipher_text.encode())
-    print("the text is :>> ", text.decode())
-```
-
-## 🐞 مشاكل شائعة تم حلها أثناء التطوير
-
-| المشكلة | السبب | الحل |
-|---|---|---|
-| `InvalidSignature` / `InvalidToken` | استخدام key مختلف عن اللي اتشفر بيه النص الأصلي | إعادة إنشاء `cipher_suite = Fernet(key.encode())` بالـ key الجديد المُدخل من المستخدم |
-| `TypeError: token must be bytes or str` | نسيان `()` بعد `.encode` | التأكد من استدعاء الدالة بشكل صحيح: `.encode()` |
-| `TypeError` عند طباعة cipher_text | محاولة دمج `bytes` مع `str` مباشرة | استخدام `.decode()` قبل الطباعة |
-
-## 🔒 ملاحظة أمنية
-
-هذا المشروع لأغراض تعليمية بشكل أساسي. الـ key يظهر ويُدخل كنص عادي في الـ Terminal، وهو غير مناسب للاستخدام الإنتاجي production بدون تأمين إضافي (مثل تخزين الـ key في متغير بيئة environment variable أو Vault).
-
-## 👤 المطور
-
-**Huzaifa Mohammed**
-GitHub: [@HuzaifaMohammed00](https://github.com/HuzaifaMohammed00)
-
-## 📜 الترخيص
-
-MIT License
+See [LICENSE](LICENSE).
